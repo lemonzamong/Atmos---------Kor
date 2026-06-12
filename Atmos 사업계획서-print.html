@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Atmos 사업계획서 — 인쇄용</title>
+<link rel="stylesheet" href="slides/styles.css" />
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #f5f1ec; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: 'IBM Plex Sans KR', system-ui, sans-serif; }
+  .deck-stack { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 0; }
+  .deck-stack > * { box-shadow: 0 6px 24px rgba(0,0,0,0.08); break-inside: avoid; break-after: page; }
+  .deck-stack > *:last-child { break-after: auto; }
+
+  @media print {
+    html, body { background: #fff; }
+    .deck-stack { gap: 0; padding: 0; }
+    .deck-stack > * { box-shadow: none; margin: 0; }
+    /* Ensure each slide fills exactly one printed page at 1280x720 */
+    .deck-stack > * .slide,
+    .deck-stack > .slide { width: 1280px !important; height: 720px !important; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="slides/slide-data.js"></script>
+<script type="text/babel" src="slides/slides-content.jsx"></script>
+<script type="text/babel" src="slides/slides-extra.jsx"></script>
+<script type="text/babel" data-presets="env,react">
+const SLIDES = [
+  { id: "00",  Comp: window.S00Cover },
+  { id: "00b", Comp: window.S00bTOC },
+  { id: "01",  Comp: window.S01Problem },
+  { id: "02",  Comp: window.S02Journey },
+  { id: "03",  Comp: window.S03Tech },
+  { id: "04",  Comp: window.S04POC },
+  { id: "05",  Comp: window.S05Budget },
+  { id: "06",  Comp: window.S06Competitive },
+  { id: "07",  Comp: window.S07BM },
+  { id: "07b", Comp: window.S07bSaaS },
+  { id: "10a", Comp: window.S10Financials },
+  { id: "08",  Comp: window.S08Market },
+  { id: "09",  Comp: window.S09Roadmap },
+  { id: "10c", Comp: window.S10Moat },
+  { id: "11",  Comp: window.S11Team },
+  { id: "12",  Comp: window.S12Closing },
+];
+
+function App() {
+  return (
+    <div className="deck-stack">
+      {SLIDES.map(s => {
+        const Comp = s.Comp;
+        return Comp ? <Comp key={s.id} theme="light" /> : null;
+      })}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+
+// Auto-print after fonts + render settle
+(async () => {
+  try { await document.fonts.ready; } catch (e) {}
+  // Give React a couple frames to commit
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  await new Promise(r => setTimeout(r, 500));
+  window.print();
+})();
+</script>
+</body>
+</html>

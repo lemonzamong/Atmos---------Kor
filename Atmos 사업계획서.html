@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Atmos 사업계획서</title>
+<link rel="stylesheet" href="slides/styles.css" />
+<style>
+  html, body { margin: 0; padding: 0; background: #1a1a1a; }
+  body { font-family: 'IBM Plex Sans KR', system-ui, sans-serif; }
+  .dc-host { width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// Suppress benign ResizeObserver loop warnings (browser quirk, not a real error)
+window.addEventListener('error', (e) => {
+  if (e.message && e.message.includes('ResizeObserver loop')) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    return false;
+  }
+}, true);
+const __origError = console.error;
+console.error = function(...args) {
+  const msg = args[0];
+  if (typeof msg === 'string' && msg.includes('ResizeObserver loop')) return;
+  __origError.apply(console, args);
+};
+</script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="slides/slide-data.js"></script>
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="slides/slides-content.jsx"></script>
+<script type="text/babel" src="slides/slides-extra.jsx"></script>
+<script type="text/babel">
+const { useState } = React;
+
+// build slide list
+const SLIDES = [
+  { id: "00",  label: "00 · 표지",          Comp: window.S00Cover },
+  { id: "00b", label: "00 · 목차",          Comp: window.S00bTOC },
+  { id: "01",  label: "01 · 문제 인식",     Comp: window.S01Problem },
+  { id: "02",  label: "02 · 사용자 여정",   Comp: window.S02Journey },
+  { id: "03",  label: "02 · 핵심 기술",     Comp: window.S03Tech },
+  { id: "04",  label: "02 · POC 검증",      Comp: window.S04POC },
+  { id: "05",  label: "02 · 정부지원금",    Comp: window.S05Budget },
+  { id: "06",  label: "03 · 경쟁 분석",     Comp: window.S06Competitive },
+  { id: "07",  label: "03 · 비즈니스 모델", Comp: window.S07BM },
+  { id: "07b", label: "03 · SaaS 단위경제", Comp: window.S07bSaaS },
+  { id: "10a", label: "03 · 3년 재무 추정", Comp: window.S10Financials },
+  { id: "08",  label: "03 · 시장 + 규제",   Comp: window.S08Market },
+  { id: "09",  label: "03 · 로드맵 + 투자", Comp: window.S09Roadmap },
+  { id: "10c", label: "03 · Moat × Scale",  Comp: window.S10Moat },
+  { id: "11",  label: "04 · 팀",            Comp: window.S11Team },
+  { id: "12",  label: "마무리",             Comp: window.S12Closing },
+];
+
+const TRACKS = [
+  { id: "light", title: "Atmos · 소리블록 — 발표 슬라이드", subtitle: "Editorial Light · 따뜻한 테라코타 액센트 · 본문 텍스트 가독성 강화" },
+];
+
+function App() {
+  const { DesignCanvas, DCSection, DCArtboard } = window;
+  return (
+    <div className="dc-host">
+      <DesignCanvas title="Atmos 사업계획서">
+        {TRACKS.map(track => (
+          <DCSection key={track.id} id={track.id} title={track.title} subtitle={track.subtitle}>
+            {SLIDES.map((s, idx) => {
+              const Comp = s.Comp;
+              return (
+                <DCArtboard
+                  key={s.id}
+                  id={`${track.id}-${s.id}`}
+                  label={s.label}
+                  width={1280}
+                  height={720}
+                  data-screen-label={`${String(idx).padStart(2,"0")} ${s.label}`}
+                >
+                  <Comp theme={track.id} />
+                </DCArtboard>
+              );
+            })}
+          </DCSection>
+        ))}
+      </DesignCanvas>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
